@@ -1,0 +1,35 @@
+name: Windows preview
+
+on:
+  push:
+    branches: [ci/bootstrap]
+    paths: [.github/workflows/windows-preview.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-preview-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gestures:
+    if: github.ref == 'refs/heads/ci/bootstrap'
+    runs-on: windows-latest
+    env:
+      CARGO_PROFILE_DEV_DEBUG: "0"
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build gestures
+        run: cargo build -p forcepad --example gestures
+      - name: Upload gestures.exe
+        uses: actions/upload-artifact@v7
+        with:
+          name: gestures-windows-x64
+          path: target/debug/examples/gestures.exe
+          if-no-files-found: error
+          retention-days: 3
