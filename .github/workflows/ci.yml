@@ -72,13 +72,13 @@ jobs:
             features: ""
           - target: wasm32-unknown-unknown
             runner: ubuntu-latest
-            features: "--features winit"
+            features: "--features native,winit"
           - target: aarch64-linux-android
             runner: ubuntu-latest
             features: "--features winit,winit/android-native-activity"
           - target: aarch64-apple-ios
             runner: macos-latest
-            features: "--features winit"
+            features: "--features native,winit"
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v7

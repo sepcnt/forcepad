@@ -56,6 +56,8 @@ pub enum Unit {
     Logical,
     /// Window-relative physical pixels.
     Pixels,
+    /// A wheel or smooth scroll increment in lines, not inferred pixels.
+    Lines,
     /// A directional swipe with no reported distance.
     Direction,
 }
@@ -126,6 +128,36 @@ pub enum Kind {
     SmartZoom,
 }
 
+/// An absolute, uniform-scale viewport pose in physical window pixels.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct ViewportPose {
+    /// Cumulative uniform scale.
+    pub scale: f64,
+    /// Cumulative affine offset from the viewport origin, not pure pan.
+    pub offset: Vector,
+}
+
+impl ViewportPose {
+    /// An untouched viewport.
+    pub const IDENTITY: Self = Self {
+        scale: 1.0,
+        offset: Vector::ZERO,
+    };
+}
+
+/// The original native poses for a viewport transform event.
+///
+/// These are not DPI-adjusted, rounded, or replaced by estimated contact motion.
+/// Use them when composing the OS transform directly. For a view that has its
+/// own zoom anchor, use [`Gesture::delta_at`] instead.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct ViewportMotion {
+    /// Last accepted source pose.
+    pub previous: ViewportPose,
+    /// Current source pose.
+    pub current: ViewportPose,
+}
+
 /// One event in a gesture stream. Keep separate state per physical input source.
 #[derive(Debug, Clone, Copy, PartialEq)]
 #[must_use]
@@ -140,9 +172,26 @@ pub struct Gesture {
     pub unit: Unit,
     /// Relative motion; terminal events can carry a final delta.
     pub delta: Delta,
+    /// Original native viewport poses, when the backend supplies them.
+    pub viewport: Option<ViewportMotion>,
 }
 
 impl Gesture {
+    /// Return pan, scale and rotation for applying zoom around a host-selected
+    /// pivot. For native viewport events, pass the pivot in window pixels
+    /// relative to the viewport origin. For contact and other gesture streams,
+    /// `delta.translation` is already separate from scale and rotation.
+    #[must_use]
+    pub fn delta_at(self, pivot: Vector) -> Delta {
+        let mut delta = self.delta;
+        if let Some(viewport) = self.viewport {
+            let previous = viewport.previous.offset;
+            let translation = viewport.current.offset - previous;
+            delta.translation = translation + (previous - pivot).scaled(1.0 - delta.scale);
+        }
+        delta
+    }
+
     pub(crate) const fn new(kind: Kind, phase: Phase, unit: Unit, delta: Delta) -> Self {
         Self {
             kind,
@@ -150,6 +199,7 @@ impl Gesture {
             unit,
             delta,
             fingers: None,
+            viewport: None,
         }
     }
 }

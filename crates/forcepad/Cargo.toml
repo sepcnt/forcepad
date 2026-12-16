@@ -12,7 +12,7 @@ repository.workspace = true
 [features]
 default = ["native", "winit"]
 winit = ["dep:winit"]
-native = ["dep:raw-window-handle", "dep:windows-sys", "dep:objc2-app-kit", "dep:wayland-client", "dep:wayland-protocols", "dep:x11rb", "dep:rustix"]
+native = ["dep:raw-window-handle", "dep:windows-sys", "dep:objc2-app-kit", "dep:wayland-client", "dep:wayland-protocols", "dep:x11rb", "dep:rustix", "dep:windows", "dep:windows-core", "dep:objc2", "dep:block2", "dep:objc2-foundation", "dep:objc2-ui-kit", "dep:wasm-bindgen", "dep:web-sys"]
 
 [dependencies]
 arrayvec = { version = ">=0.7, <1", default-features = false }
@@ -20,17 +20,33 @@ libm = ">=0.2, <1"
 winit = { version = ">=0.30, <1", optional = true, default-features = false, features = ["rwh_06", "x11", "wayland", "wayland-dlopen"] }
 
 [target.'cfg(windows)'.dependencies]
+windows = { version = ">=0.62, <1", optional = true, features = [
+    "Win32_Graphics_DirectManipulation",
+    "Win32_System_Com",
+] }
+windows-core = { version = ">=0.62, <1", optional = true }
 raw-window-handle = { version = ">=0.6, <1", optional = true, features = ["std"] }
 windows-sys = { version = ">=0.61, <1", optional = true, features = [
     "Win32_Foundation",
     "Win32_System_LibraryLoader",
     "Win32_UI_Input_Pointer",
+    "Win32_UI_Shell",
     "Win32_UI_WindowsAndMessaging",
 ] }
 
 [target.'cfg(target_os = "macos")'.dependencies]
+objc2 = { version = ">=0.6, <1", optional = true }
+block2 = { version = ">=0.6, <1", optional = true }
 objc2-app-kit = { version = ">=0.3, <1", optional = true, default-features = false, features = [
-    "std", "NSEvent", "objc2-core-foundation",
+    "std", "NSEvent", "NSResponder", "NSView", "NSWindow", "block2", "objc2-core-foundation",
+] }
+
+[target.'cfg(target_os = "ios")'.dependencies]
+objc2 = { version = ">=0.6, <1", optional = true }
+objc2-foundation = { version = ">=0.3, <1", optional = true, default-features = false, features = ["std", "NSObject"] }
+objc2-ui-kit = { version = ">=0.3, <1", optional = true, default-features = false, features = [
+    "std", "UIResponder", "UIView", "UIGestureRecognizer", "UIPanGestureRecognizer",
+    "UIPinchGestureRecognizer", "UIRotationGestureRecognizer", "objc2-core-foundation",
 ] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
@@ -38,6 +54,12 @@ rustix = { version = "1", optional = true, features = ["event"] }
 x11rb = { version = ">=0.13, <1", optional = true, features = ["xinput"] }
 wayland-client = { version = ">=0.31, <1", optional = true, features = ["system", "dlopen"] }
 wayland-protocols = { version = ">=0.32, <1", optional = true, features = ["client", "unstable"] }
+
+[target.'cfg(all(target_family = "wasm", target_os = "unknown"))'.dependencies]
+wasm-bindgen = { version = ">=0.2, <1", optional = true }
+web-sys = { version = ">=0.3, <1", optional = true, features = [
+    "CssStyleDeclaration", "Element", "EventTarget", "HtmlCanvasElement", "HtmlElement", "MouseEvent", "WheelEvent",
+] }
 
 [dev-dependencies]
 pollster = "1"

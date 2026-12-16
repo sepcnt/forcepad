@@ -17,18 +17,24 @@ cargo add forcepad
 See the [winit example](crates/forcepad/examples/gestures.rs) for a complete
 application. Install `forcepad::winit::Gestures` on the event loop builder,
 attach your window on resume, forward `WindowEvent` and flush in
-`about_to_wait`. Native input comes through `user_event`.
+`about_to_wait`. Native input comes through `user_event`. On Windows, also
+call `update(now)` there and honor its next wake deadline for native inertia.
 
 | Platform | Input |
 | :-- | :-- |
-| Windows 11 | Precision Touchpad contact frames where available; honors pan, zoom and direction settings |
-| macOS | Native trackpad gestures and precision scroll |
-| Wayland and X11 | Compositor gestures and XInput 2.4 when supported |
-| Android, iOS and Web | Touchscreen gestures from winit contacts. On Android, enable the matching winit activity feature. |
+| Windows | Direct Manipulation with system rails and inertia; Precision Touchpad raw frames as fallback |
+| macOS | AppKit trackpad gestures, precision scroll and its native momentum phases |
+| Wayland and X11 | Compositor gestures and XInput 2.4; X11 keeps fractional scroll lines |
+| iOS | Simultaneous UIKit pan, pinch and rotation |
+| Android | Touchscreen gestures from winit contacts; enable the matching winit activity feature |
+| Web | Touch gestures, plus trackpad pinch and wheel on a canvas that owns its scroll events |
 
 For host-managed inputs, see the
 [native examples](crates/forcepad/examples/native.rs). Use one input source per
-device to avoid handling a gesture twice.
+device to avoid handling a gesture twice. For a canvas that zooms around its own
+pivot, use `gesture.delta_at(pivot_in_window_pixels)`. Windows delivers native
+physical-pixel deltas without DPI conversion; rails and inertia can be disabled
+before attaching.
 
 With `default-features = false`, the allocation-free core supports `no_std`.
 Feed complete contact frames into `Recognizer`, or filter existing gesture

@@ -12,7 +12,7 @@ mod event;
 mod recognizer;
 mod smoother;
 
-pub use event::{Delta, Gesture, Kind, Phase, Unit, Vector};
+pub use event::{Delta, Gesture, Kind, Phase, Unit, Vector, ViewportMotion, ViewportPose};
 pub use recognizer::{Contact, Recognizer, Thresholds};
 pub use smoother::Smoother;
 

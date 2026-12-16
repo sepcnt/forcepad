@@ -5,6 +5,9 @@
 //! applications already managing a Direct Manipulation viewport, feed its
 //! absolute content matrices into [`Manipulation`] instead.
 
+mod precision;
+pub use precision::{PrecisionOptions, PrecisionTouchpad};
+
 use std::{collections::HashMap, io, mem, ptr};
 
 use raw_window_handle::{HasWindowHandle, RawWindowHandle};
